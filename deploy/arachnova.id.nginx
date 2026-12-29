@@ -1,11 +1,21 @@
 server {
     listen 80;
-    server_name arachnova.id;
-    return 301 https://arachnova.id$request_uri;
+    listen [::]:80;
+    server_name arachnova.id www.arachnova.id;
+
+    # Certbot renews with --webroot through this path.
+    location /.well-known/acme-challenge/ {
+        root /var/www/letsencrypt;
+    }
+
+    location / {
+        return 301 https://arachnova.id$request_uri;
+    }
 }
 
 server {
     listen 443 ssl http2;
+    listen [::]:443 ssl http2;
     server_name arachnova.id www.arachnova.id;
 
     ssl_certificate /etc/letsencrypt/live/arachnova.id/fullchain.pem;
@@ -16,7 +26,7 @@ server {
         return 301 https://arachnova.id$request_uri;
     }
 
-    root /var/www/arachnova.id/dist;
+    root /opt/arachnova/dist;
     index index.html;
 
     client_max_body_size 50m;
